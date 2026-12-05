@@ -41,6 +41,25 @@ test("Status and failure messages omit secrets", async () => {
     (e) => e.message.includes("401") && !e.message.includes(env.XAI_API_KEY),
   );
 });
+test("Design proposals request the selected language and preserve the brief", async () => {
+  for (const [locale, expected] of [
+    ["en", /in English/],
+    ["zh-CN", /中文/],
+  ]) {
+    await runAction(
+      { action: "plan", locale, prompt: "Sunday 周日" },
+      env,
+      transport(
+        { output: [{ content: [{ type: "output_text", text: "OK" }] }] },
+        (_url, init) => {
+          const prompt = JSON.parse(init.body).input[0].content[0].text;
+          assert.match(prompt, expected);
+          assert.match(prompt, /Sunday 周日$/);
+        },
+      ),
+    );
+  }
+});
 test("Responses receives actual preview pixels for review", async () => {
   const result = await runAction(
     { action: "review", image: source },

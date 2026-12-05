@@ -11,19 +11,25 @@ test("No keys: design, drag, transform, preview, save, reopen, duplicate, export
         errors.push("Unexpected API request: " + request.url());
     });
     page.on("response", (response) => {
-      if (response.status() >= 400) errors.push(response.status() + " " + response.url());
+      if (response.status() >= 400)
+        errors.push(response.status() + " " + response.url());
     });
   }
   await page.goto("./");
+  if (!process.env.CANVASLAB_DEMO_URL)
+    await page.getByRole("button", { name: "Switch to English" }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await page.screenshot({ path: testInfo.outputPath("home.png") });
-  await page.getByRole("button", { name: "开始设计", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Start designing", exact: true })
+    .click();
   const button = (name) => page.getByRole("button", { name, exact: true });
-  await page.getByRole("button", { name: /方形帆布托特包/ }).click();
-  await button("鼠尾草").click();
-  await page.getByLabel("作品名称").fill("周末的柠檬");
-  await button("图案").click();
-  await button("西西里柠檬").click();
-  await expect(page.getByLabel("X 坐标")).toHaveValue("150");
+  await page.getByRole("button", { name: /Box Tote/ }).click();
+  await button("Sage").click();
+  await page.getByLabel("Design name").fill("Weekend lemons");
+  await button("Patterns").click();
+  await button("Sicilian Lemons").click();
+  await expect(page.getByLabel("X position")).toHaveValue("150");
   await expect
     .poll(() =>
       page.locator(".lower-canvas").evaluate((el) => {
@@ -50,14 +56,17 @@ test("No keys: design, drag, transform, preview, save, reopen, duplicate, export
   await page.mouse.down();
   await page.mouse.move(x + 20, y - 12, { steps: 8 });
   await page.mouse.up();
-  await expect(page.getByLabel("X 坐标")).not.toHaveValue("150");
-  await page.getByLabel("旋转角度").fill("18");
-  await button("复制图层").click();
-  await button("删除图层").click();
-  await button("撤销").click();
+  await expect(page.getByLabel("X position")).not.toHaveValue("150");
+  await page.getByLabel("Rotation (degrees)").fill("18");
+  await button("Duplicate layer").click();
+  await expect(page.locator(".layer-list")).toContainText(
+    "Sicilian Lemons copy",
+  );
+  await button("Delete layer").click();
+  await button("Undo").click();
   await expect(page.locator(".layer-list button")).toHaveCount(2);
-  await button("恢复").click();
-  await button("预览").click();
+  await button("Redo").click();
+  await button("Preview").click();
   await expect
     .poll(() =>
       page.locator(".bag-base").evaluate((el) => {
@@ -77,50 +86,96 @@ test("No keys: design, drag, transform, preview, save, reopen, duplicate, export
       }),
     )
     .toBeGreaterThan(100);
-  await button("编辑").click();
-  await button("文字").click();
-  await page.getByLabel("文字内容", { exact: true }).first().fill("LEMON");
-  await button("添加文字图层").click();
-  await button("下移图层").click();
+  await button("Edit").click();
+  await button("Text").click();
+  await page.getByLabel("Text content", { exact: true }).first().fill("LEMON");
+  await button("Add text layer").click();
+  await button("Move layer down").click();
   await expect(page.locator(".layer-list button").last()).toContainText(
     "LEMON",
   );
-  await button("上传").click();
+  await button("Upload").click();
   await page
-    .getByLabel("上传本地图片")
+    .getByLabel("Upload a local image")
     .setInputFiles("public/assets/classic.webp");
   await expect(page.locator(".layer-list button")).toHaveCount(3);
-  await button("预览").click();
+  await button("Preview").click();
   await expect(page.locator(".stage-product")).toHaveClass(/composite/);
   await page.screenshot({ path: testInfo.outputPath("studio.png") });
-  await button("保存作品").click();
-  await expect(page.getByText("已保存到本机", { exact: true })).toBeVisible();
+  await button("Save design").click();
+  await expect(
+    page.getByText("Saved in this browser", { exact: true }),
+  ).toBeVisible();
   await page.reload();
-  await page.getByRole("link", { name: "我的作品" }).click();
-  await button("继续编辑").click();
-  await expect(page.getByLabel("作品名称")).toHaveValue("周末的柠檬");
+  await page.getByRole("link", { name: "My designs" }).click();
+  await button("Continue editing").click();
+  await expect(page.getByLabel("Design name")).toHaveValue("Weekend lemons");
   await expect(page.locator(".layer-list button")).toHaveCount(3);
-  await expect(button("鼠尾草")).toHaveAttribute("aria-pressed", "true");
+  await expect(button("Sage")).toHaveAttribute("aria-pressed", "true");
   await page
     .locator(".layer-list")
-    .getByRole("button", { name: "西西里柠檬" })
+    .getByRole("button", { name: "Sicilian Lemons" })
     .click();
-  await expect(page.getByLabel("旋转角度")).toHaveValue("18");
+  await expect(page.getByLabel("Rotation (degrees)")).toHaveValue("18");
   const pending = page.waitForEvent("download");
-  await button("导出 PNG").click();
+  await button("Export PNG").click();
   const file = await pending;
-  expect(file.suggestedFilename()).toBe("周末的柠檬.png");
+  expect(file.suggestedFilename()).toBe("Weekend lemons.png");
   const png = await readFile(await file.path());
   expect(png.readUInt32BE(16)).toBe(1600);
   expect(png.readUInt32BE(20)).toBe(1600);
   expect(png.length).toBeGreaterThan(30000);
-  await page.getByRole("link", { name: "我的作品" }).click();
-  await button("复制作品").click();
+  await page.getByRole("link", { name: "My designs" }).click();
+  await button("Duplicate design").click();
   await expect(page.locator(".gallery article")).toHaveCount(2);
-  page.once("dialog", (d) => d.accept());
-  await button("删除作品").first().click();
+  page.once("dialog", async (d) => {
+    expect(d.message()).toMatch(/^Delete “Weekend lemons( copy)?”\?$/);
+    await d.accept();
+  });
+  await button("Delete design").first().click();
   await expect(page.locator(".gallery article")).toHaveCount(1);
   expect(errors).toEqual([]);
+});
+
+test("Language switch preserves artwork and remembers the choice on mobile", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("./");
+  if (!process.env.CANVASLAB_DEMO_URL)
+    await page.getByRole("button", { name: "Switch to English" }).click();
+  await page
+    .getByRole("button", { name: "Start designing", exact: true })
+    .click();
+  await page.getByLabel("Design name").fill("Sunday 周日");
+  await page.getByRole("button", { name: "Text", exact: true }).click();
+  await page
+    .getByLabel("Text content", { exact: true })
+    .first()
+    .fill("Hello 世界");
+  await page.getByRole("button", { name: "Add text layer" }).click();
+  await page.getByRole("button", { name: "切换到中文" }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
+  await expect(page.getByLabel("作品名称")).toHaveValue("Sunday 周日");
+  await expect(page.locator(".layer-list button")).toHaveText("Hello 世界");
+  await page.getByRole("button", { name: "保存作品" }).click();
+  await expect(page.getByText("已保存到本机", { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
+  await page.getByRole("link", { name: "我的作品" }).click();
+  await page.getByRole("button", { name: "继续编辑" }).click();
+  await page.getByRole("button", { name: "Switch to English" }).click();
+  await expect(page.getByLabel("Design name")).toHaveValue("Sunday 周日");
+  await expect(page.locator(".layer-list button")).toHaveText("Hello 世界");
+  await page.getByRole("link", { name: "AI settings" }).click();
+  await expect(
+    page.getByRole("heading", { name: "AI settings", exact: true }),
+  ).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
 });
 test("Independent provider selection, explicit Mock, settings, and failure isolation", async ({
   page,

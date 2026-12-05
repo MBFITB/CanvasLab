@@ -36,9 +36,9 @@ function reduce(s: History, a: Action): History {
         : s;
   }
 }
-export const useDesign = () =>
+export const useDesign = (title: string) =>
   useReducer(reduce, undefined, () => ({
-    doc: newDesign(),
+    doc: newDesign("classic", title),
     past: [],
     future: [],
   }));

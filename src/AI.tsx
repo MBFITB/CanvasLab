@@ -1,3 +1,4 @@
+import { useTranslation } from "./i18n";
 import React, { useState, useEffect } from "react";
 import { Sparkles, SlidersHorizontal } from "lucide-react";
 import { renderProduct } from "./render";
@@ -6,11 +7,25 @@ import { assetUrl } from "./storage";
 type Kind = "text" | "image";
 const publicDemo = import.meta.env.MODE === "demo";
 function DemoInfo() {
+  const { tr } = useTranslation();
+
   return (
     <section>
-      <h2>公开试用版</h2>
-      <p>在工作台选择包型、添加印花、保存作品和导出 PNG，均无需 API Key。作品保存在当前浏览器中。</p>
-      <p>AI 生成与评审可在自托管版本中启用。 <a className="link" href="https://github.com/MBFITB/CanvasLab/blob/main/DEPLOYMENT.md">查看部署说明</a></p>
+      <h2>{tr("公开试用版")}</h2>
+      <p>
+        {tr(
+          "在工作台选择包型、添加印花、保存作品和导出 PNG，均无需 API Key。作品保存在当前浏览器中。",
+        )}
+      </p>
+      <p>
+        {tr("AI 生成与评审可在自托管版本中启用。")}{" "}
+        <a
+          className="link"
+          href="https://github.com/MBFITB/CanvasLab/blob/main/DEPLOYMENT.md"
+        >
+          {tr("查看部署说明")}
+        </a>
+      </p>
     </section>
   );
 }
@@ -73,8 +88,15 @@ export function useAI() {
 }
 type AI = ReturnType<typeof useAI>;
 export function Settings({ ai }: { ai: AI }) {
+  const { tr } = useTranslation();
   const [results, set] = useState<Record<string, string>>({});
-  if (publicDemo) return <main className="wrap page"><h1>AI 服务设置</h1><DemoInfo /></main>;
+  if (publicDemo)
+    return (
+      <main className="wrap page">
+        <h1>{tr("AI 服务设置")}</h1>
+        <DemoInfo />
+      </main>
+    );
   async function check(kind: Kind, id: string) {
     const key = kind + id;
     set((v) => ({ ...v, [key]: "正在连接…" }));
@@ -88,14 +110,15 @@ export function Settings({ ai }: { ai: AI }) {
   return (
     <main className="wrap page">
       <div className="kicker">PROVIDER SETTINGS</div>
-      <h1>AI 服务设置</h1>
+      <h1>{tr("AI 服务设置")}</h1>
       <p>
-        分别选择文本和图像服务。密钥由部署者在服务端的 .env
-        文件中配置，修改后重启服务。
+        {tr(
+          "分别选择文本和图像服务。密钥由部署者在服务端的 .env 文件中配置，修改后重启服务。",
+        )}
       </p>
       {ai.err && (
         <p role="alert">
-          {ai.err} <button onClick={ai.refresh}>重试</button>
+          {tr(ai.err)} <button onClick={ai.refresh}>{tr("重试")}</button>
         </p>
       )}
       <div className="settings-grid">
@@ -106,37 +129,37 @@ export function Settings({ ai }: { ai: AI }) {
           return (
             <section className="panel" key={k}>
               <SlidersHorizontal />
-              <h2>{k === "text" ? "文本 AI" : "图像 AI"}</h2>
+              <h2>{k === "text" ? tr("文本 AI") : tr("图像 AI")}</h2>
               <p>
                 {k === "text"
-                  ? "设计提案、作品评审与商品文案"
-                  : "图案生成、风格变体与原图修改"}
+                  ? tr("设计提案、作品评审与商品文案")
+                  : tr("图案生成、风格变体与原图修改")}
               </p>
               <label>
-                服务商
+                {tr("服务商")}
                 <select
                   value={id}
                   onChange={(e) => ai.choose(k, e.target.value)}
                 >
                   {Object.entries(names).map(([v, n]) => (
                     <option key={v} value={v}>
-                      {n}
+                      {tr(n)}
                     </option>
                   ))}
                 </select>
               </label>
               <dl>
-                <dt>模型</dt>
-                <dd>{info?.model || "未指定"}</dd>
-                <dt>服务端配置</dt>
+                <dt>{tr("模型")}</dt>
+                <dd>{info?.model || tr("未指定")}</dd>
+                <dt>{tr("服务端配置")}</dt>
                 <dd>
                   {info
                     ? info.configured
-                      ? "已配置，连接待测试"
-                      : "未配置"
-                    : "读取中"}
+                      ? tr("已配置，连接待测试")
+                      : tr("未配置")
+                    : tr("读取中")}
                 </dd>
-                <dt>配置变量</dt>
+                <dt>{tr("配置变量")}</dt>
                 <dd>
                   <code>
                     {id === "mock"
@@ -151,9 +174,9 @@ export function Settings({ ai }: { ai: AI }) {
                 disabled={!info?.configured || results[key] === "正在连接…"}
                 onClick={() => check(k, id)}
               >
-                测试连接
+                {tr("测试连接")}
               </button>
-              {results[key] && <p role="status">{results[key]}</p>}
+              {results[key] && <p role="status">{tr(results[key])}</p>}
             </section>
           );
         })}
@@ -185,6 +208,7 @@ export function Assistant({
   settings: () => void;
   importImage: (file: Blob) => Promise<void>;
 }) {
+  const { locale, tr } = useTranslation();
   const [action, setAction] = useState("plan"),
     [prompt, setPrompt] = useState(""),
     [result, setResult] = useState(""),
@@ -206,7 +230,7 @@ export function Assistant({
             ? await sourceImage(selected)
             : undefined;
       const context = JSON.stringify({
-        template: templateOf(doc.template).name,
+        template: tr(templateOf(doc.template).name),
         color: doc.color,
         layers: doc.layers.map(({ name, x, y, angle, scaleX, scaleY }) => ({
           name,
@@ -223,9 +247,10 @@ export function Assistant({
         prompt,
         image,
         context,
+        locale,
         provider: id,
       });
-      if (r.text) setResult(r.text);
+      if (r.text) setResult(r.provider === "mock" ? tr(r.text) : r.text);
       if (r.image) {
         setPicture(r.image);
         setPictureProvider(r.provider);
@@ -237,37 +262,42 @@ export function Assistant({
       setBusy(false);
     }
   }
-  if (publicDemo) return <div className="assistant"><DemoInfo /></div>;
+  if (publicDemo)
+    return (
+      <div className="assistant">
+        <DemoInfo />
+      </div>
+    );
   return (
     <div className="assistant">
       <h3>
-        <Sparkles size={17} /> AI 设计助手
+        <Sparkles size={17} /> {tr("AI 设计助手")}
       </h3>
       <label>
-        任务
+        {tr("任务")}
         <select value={action} onChange={(e) => setAction(e.target.value)}>
-          <option value="plan">探索设计方向</option>
-          <option value="image">生成图案 / 风格变体</option>
-          <option value="edit">修改所选图案</option>
-          <option value="review">评审当前设计</option>
-          <option value="copy">生成商品文案</option>
+          <option value="plan">{tr("探索设计方向")}</option>
+          <option value="image">{tr("生成图案 / 风格变体")}</option>
+          <option value="edit">{tr("修改所选图案")}</option>
+          <option value="review">{tr("评审当前设计")}</option>
+          <option value="copy">{tr("生成商品文案")}</option>
         </select>
       </label>
       <textarea
-        aria-label="设计需求"
-        placeholder="例如，蓝黄配色的地中海窗景，搭配柠檬与橄榄枝…"
+        aria-label={tr("设计需求")}
+        placeholder={tr("例如，蓝黄配色的地中海窗景，搭配柠檬与橄榄枝…")}
         value={prompt}
         maxLength={8000}
         onChange={(e) => setPrompt(e.target.value)}
       />
       {action === "edit" && (!selected || selected.kind === "text") && (
-        <p>先在图层中选择一张图片或图案。</p>
+        <p>{tr("先在图层中选择一张图片或图案。")}</p>
       )}
       {!configured && (
         <p className="notice">
-          {ai.err || "此能力尚未配置。"}{" "}
+          {tr(ai.err || "此能力尚未配置。")}{" "}
           <button className="link" onClick={settings}>
-            查看 AI 设置
+            {tr("查看 AI 设置")}
           </button>
         </p>
       )}
@@ -281,13 +311,17 @@ export function Assistant({
         }
         onClick={submit}
       >
-        {busy ? "正在请求…" : "提交请求"}
+        {busy ? tr("正在请求…") : tr("提交请求")}
       </button>
-      {feedback && <p role="status">{feedback}</p>}
+      {feedback && <p role="status">{tr(feedback)}</p>}
       {result && <div className="answer">{result}</div>}
       {picture && (
         <>
-          <img className="generated" src={picture} alt="服务商返回的图案" />
+          <img
+            className="generated"
+            src={picture}
+            alt={tr("服务商返回的图案")}
+          />
           <button
             className="secondary"
             disabled={busy}
@@ -298,7 +332,9 @@ export function Assistant({
                 await importImage(
                   new File(
                     [blob],
-                    pictureProvider === "mock" ? "Mock 测试图案" : "AI 图案",
+                    pictureProvider === "mock"
+                      ? tr("Mock 测试图案")
+                      : tr("AI 图案"),
                     { type: blob.type },
                   ),
                 );
@@ -310,7 +346,7 @@ export function Assistant({
               }
             }}
           >
-            添加到画布
+            {tr("添加到画布")}
           </button>
         </>
       )}

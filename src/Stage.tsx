@@ -1,3 +1,4 @@
+import { useTranslation } from "./i18n";
 import React, { useEffect, useRef, useState } from "react";
 import { Canvas, type FabricObject } from "fabric";
 import { templateOf, type Design, type Layer } from "./model";
@@ -11,6 +12,7 @@ type Props = {
   onError: (e: unknown) => void;
 };
 export function Stage(props: Props) {
+  const { tr } = useTranslation();
   const { doc, selected, preview } = props,
     t = templateOf(doc.template);
   const current = useRef(props);
@@ -113,7 +115,7 @@ export function Stage(props: Props) {
   }, [doc, preview]);
   return (
     <div className={"stage-product " + (preview ? "composite" : "")}>
-      <canvas className="bag-base" ref={base} aria-label="包袋正面样机" />
+      <canvas className="bag-base" ref={base} aria-label={tr("包袋正面样机")} />
       <div
         className="print-area"
         style={{

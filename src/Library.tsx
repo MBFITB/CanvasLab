@@ -1,15 +1,17 @@
+import { useTranslation } from "./i18n";
 import React, { useEffect, useState } from "react";
 import { Plus, FolderOpen, Copy, Trash2 } from "lucide-react";
 import { listWorks, removeWork, saveWork, type Work } from "./storage";
 import { templateOf, type Design } from "./model";
 function Thumb({ blob }: { blob: Blob }) {
+  const { tr } = useTranslation();
   const [src, set] = useState("");
   useEffect(() => {
     const url = URL.createObjectURL(blob);
     set(url);
     return () => URL.revokeObjectURL(url);
   }, [blob]);
-  return src ? <img src={src} alt="作品缩略图" /> : null;
+  return src ? <img src={src} alt={tr("作品缩略图")} /> : null;
 }
 export function Library({
   open,
@@ -22,6 +24,7 @@ export function Library({
   notify: (s: string) => void;
   onRemoved: (id: string) => void;
 }) {
+  const { locale, tr } = useTranslation();
   const [items, set] = useState<Work[] | null>(null),
     [error, setError] = useState("");
   async function refresh() {
@@ -42,13 +45,18 @@ export function Library({
           {
             ...w.doc,
             id: crypto.randomUUID(),
-            title: w.doc.title + " 副本",
+            title: w.doc.title + " " + tr("副本"),
             updated: Date.now(),
           },
           w.thumb,
         );
       else {
-        if (!window.confirm("删除「" + w.doc.title + "」？")) return;
+        if (
+          !window.confirm(
+            tr("删除「{name}」？").replace("{name}", () => w.doc.title),
+          )
+        )
+          return;
         await removeWork(w.id);
         onRemoved(w.id);
       }
@@ -62,27 +70,27 @@ export function Library({
       <div className="kicker">LOCAL COLLECTION</div>
       <div className="section-heading">
         <div>
-          <h1>我的作品</h1>
-          <p>保存在此浏览器中的包袋设计。</p>
+          <h1>{tr("我的作品")}</h1>
+          <p>{tr("保存在此浏览器中的包袋设计。")}</p>
         </div>
         <button className="primary" onClick={start}>
           <Plus />
-          新建设计
+          {tr("新建设计")}
         </button>
       </div>
       {error ? (
         <p role="alert">
-          {error} <button onClick={refresh}>重试</button>
+          {tr(error)} <button onClick={refresh}>{tr("重试")}</button>
         </p>
       ) : items === null ? (
-        <p>正在读取作品…</p>
+        <p>{tr("正在读取作品…")}</p>
       ) : items.length === 0 ? (
         <div className="empty">
           <FolderOpen />
-          <h2>作品库还是空的</h2>
-          <p>在工作台保存第一款包袋设计，就能在这里继续编辑。</p>
+          <h2>{tr("作品库还是空的")}</h2>
+          <p>{tr("在工作台保存第一款包袋设计，就能在这里继续编辑。")}</p>
           <button className="secondary" onClick={start}>
-            开始设计
+            {tr("开始设计")}
           </button>
         </div>
       ) : (
@@ -95,29 +103,29 @@ export function Library({
               <div className="work-meta">
                 <h3>
                   <button onClick={() => open(w.doc)}>
-                    {w.doc.title || "未命名设计"}
+                    {w.doc.title || tr("未命名设计")}
                   </button>
                 </h3>
                 <p>
-                  {templateOf(w.doc.template).name} ·{" "}
-                  {new Date(w.doc.updated).toLocaleDateString("zh-CN")}
+                  {tr(templateOf(w.doc.template).name)} ·{" "}
+                  {new Date(w.doc.updated).toLocaleDateString(locale)}
                 </p>
                 <div className="actions">
                   <button className="secondary" onClick={() => open(w.doc)}>
-                    继续编辑
+                    {tr("继续编辑")}
                   </button>
                   <button
                     className="icon-btn"
-                    title="复制作品"
-                    aria-label="复制作品"
+                    title={tr("复制作品")}
+                    aria-label={tr("复制作品")}
                     onClick={() => manage(w, true)}
                   >
                     <Copy />
                   </button>
                   <button
                     className="icon-btn"
-                    title="删除作品"
-                    aria-label="删除作品"
+                    title={tr("删除作品")}
+                    aria-label={tr("删除作品")}
                     onClick={() => manage(w, false)}
                   >
                     <Trash2 />

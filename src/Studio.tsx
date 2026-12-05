@@ -1,3 +1,4 @@
+import { useTranslation } from "./i18n";
 import React, { useState, useRef, useEffect } from "react";
 import {
   ShoppingBag,
@@ -77,6 +78,7 @@ export function Studio({
   saved,
   notify,
 }: Props) {
+  const { tr } = useTranslation();
   const [h, dispatch] = history,
     doc = h.doc;
   const [tab, setTab] = useState("bag"),
@@ -101,7 +103,9 @@ export function Studio({
   }
   async function importImage(file: Blob) {
     const id = await saveAsset(await normalizeImage(file));
-    add(makeLayer("image", id, file instanceof File ? file.name : "AI 图案"));
+    add(
+      makeLayer("image", id, file instanceof File ? file.name : tr("AI 图案")),
+    );
   }
   function remove() {
     if (!selected) return;
@@ -113,7 +117,7 @@ export function Studio({
       add({
         ...selected,
         id: crypto.randomUUID(),
-        name: selected.name + " 副本",
+        name: selected.name + " " + tr("副本"),
         x: selected.x + 10,
         y: selected.y + 10,
       });
@@ -166,23 +170,23 @@ export function Studio({
       <header className="studio-bar">
         <div className="project-name">
           <input
-            aria-label="作品名称"
+            aria-label={tr("作品名称")}
             maxLength={80}
             value={doc.title}
             onChange={(e) => change((d) => ({ ...d, title: e.target.value }))}
           />
-          <small>{saved ? "已保存到本机" : "尚未保存"}</small>
+          <small>{saved ? tr("已保存到本机") : tr("尚未保存")}</small>
         </div>
         <div className="actions">
           <IconButton
-            title="撤销"
+            title={tr("撤销")}
             disabled={!h.past.length}
             onClick={() => dispatch({ type: "undo" })}
           >
             <Undo2 />
           </IconButton>
           <IconButton
-            title="恢复"
+            title={tr("恢复")}
             disabled={!h.future.length}
             onClick={() => dispatch({ type: "redo" })}
           >
@@ -194,7 +198,7 @@ export function Studio({
             onClick={() => run(save)}
           >
             <Save />
-            保存作品
+            {tr("保存作品")}
           </button>
           <button
             className="primary"
@@ -202,7 +206,7 @@ export function Studio({
             onClick={() => run(download)}
           >
             <Download />
-            导出 PNG
+            {tr("导出 PNG")}
           </button>
         </div>
       </header>
@@ -217,14 +221,14 @@ export function Studio({
                 onClick={() => setTab(key)}
               >
                 <Icon />
-                {name}
+                {tr(name)}
               </button>
             ))}
           </div>
           <div className="tool-body">
             {tab === "bag" && (
               <>
-                <h3>基础包型</h3>
+                <h3>{tr("基础包型")}</h3>
                 <div className="bag-choices">
                   {templates.map((b) => (
                     <button
@@ -234,19 +238,19 @@ export function Studio({
                     >
                       <img src={bagSrc(b.id)} alt="" />
                       <span>
-                        {b.name}
+                        {tr(b.name)}
                         <small>{b.size}</small>
                       </span>
                       {b.id === doc.template && <Check size={14} />}
                     </button>
                   ))}
                 </div>
-                <h3>包袋颜色</h3>
+                <h3>{tr("包袋颜色")}</h3>
                 <div className="swatches">
                   {colors.map(([name, col]) => (
                     <button
-                      title={name}
-                      aria-label={name}
+                      title={tr(name)}
+                      aria-label={tr(name)}
                       aria-pressed={col === doc.color}
                       className={col === doc.color ? "picked" : ""}
                       style={{ background: col }}
@@ -256,7 +260,7 @@ export function Studio({
                   ))}
                 </div>
                 <label className="inline-label">
-                  自定义颜色
+                  {tr("自定义颜色")}
                   <input
                     type="color"
                     value={doc.color}
@@ -269,7 +273,7 @@ export function Studio({
             )}
             {tab === "motif" && (
               <>
-                <h3>印花素材</h3>
+                <h3>{tr("印花素材")}</h3>
                 <div className="motif-grid">
                   {motifs.map((m) => (
                     <button
@@ -277,7 +281,7 @@ export function Studio({
                       onClick={() => add(makeLayer("motif", m.id, m.name))}
                     >
                       <img src={motifSrc(m.id)} alt="" />
-                      {m.name}
+                      {tr(m.name)}
                     </button>
                   ))}
                 </div>
@@ -285,11 +289,11 @@ export function Studio({
             )}
             {tab === "text" && (
               <>
-                <h3>添加文字</h3>
+                <h3>{tr("添加文字")}</h3>
                 <label>
-                  文字内容
+                  {tr("文字内容")}
                   <textarea
-                    aria-label="文字内容"
+                    aria-label={tr("文字内容")}
                     value={words}
                     maxLength={160}
                     onChange={(e) => setWords(e.target.value)}
@@ -308,20 +312,20 @@ export function Studio({
                   }}
                 >
                   <Plus />
-                  添加文字图层
+                  {tr("添加文字图层")}
                 </button>
               </>
             )}
             {tab === "upload" && (
               <>
-                <h3>上传图片</h3>
-                <p>PNG、JPEG 或 WebP，单张最大 12 MB。</p>
+                <h3>{tr("上传图片")}</h3>
+                <p>{tr("PNG、JPEG 或 WebP，单张最大 12 MB。")}</p>
                 <button
                   className="upload-zone"
                   onClick={() => fileInput.current?.click()}
                 >
                   <Upload />
-                  选择本地图片
+                  {tr("选择本地图片")}
                 </button>
               </>
             )}
@@ -330,7 +334,7 @@ export function Studio({
               hidden
               type="file"
               accept="image/png,image/jpeg,image/webp"
-              aria-label="上传本地图片"
+              aria-label={tr("上传本地图片")}
               onChange={(e) => {
                 const file = e.target.files?.[0];
                 e.target.value = "";
@@ -354,11 +358,11 @@ export function Studio({
             <div className="seg">
               <button aria-pressed={!preview} onClick={() => setPreview(false)}>
                 <MousePointer2 />
-                编辑
+                {tr("编辑")}
               </button>
               <button aria-pressed={preview} onClick={() => setPreview(true)}>
                 <Eye />
-                预览
+                {tr("预览")}
               </button>
             </div>
           </div>
@@ -372,18 +376,18 @@ export function Studio({
           />
           <footer>
             {preview
-              ? "商品合成预览"
-              : "虚线框为印花区域 · 拖动元素或控制点调整"}
+              ? tr("商品合成预览")
+              : tr("虚线框为印花区域 · 拖动元素或控制点调整")}
             <span>{t.size}</span>
           </footer>
         </section>
         <aside className="layers-panel">
           <h3>
             <Layers3 />
-            图层 <small>{doc.layers.length}</small>
+            {tr("图层")} <small>{doc.layers.length}</small>
           </h3>
           {!doc.layers.length && (
-            <p>添加图案、图片或文字后，在这里选择和调整图层。</p>
+            <p>{tr("添加图案、图片或文字后，在这里选择和调整图层。")}</p>
           )}
           <div className="layer-list">
             {[...doc.layers].reverse().map((l) => (
@@ -396,56 +400,67 @@ export function Studio({
                 }}
               >
                 {l.kind === "text" ? <Type /> : <ImageIcon />}
-                <span>{l.name}</span>
+                <span>
+                  {l.kind === "motif"
+                    ? l.name
+                        .split(" ")
+                        .map((part) => tr(part === "copy" ? "副本" : part))
+                        .join(" ")
+                    : l.name}
+                </span>
               </button>
             ))}
           </div>
           <div className="layer-actions">
             <IconButton
-              title="上移图层"
+              title={tr("上移图层")}
               disabled={index < 0 || index === doc.layers.length - 1}
               onClick={() => reorder(1)}
             >
               <ChevronUp />
             </IconButton>
             <IconButton
-              title="下移图层"
+              title={tr("下移图层")}
               disabled={index <= 0}
               onClick={() => reorder(-1)}
             >
               <ChevronDown />
             </IconButton>
             <IconButton
-              title="复制图层"
+              title={tr("复制图层")}
               disabled={!selected}
               onClick={duplicate}
             >
               <Copy />
             </IconButton>
-            <IconButton title="删除图层" disabled={!selected} onClick={remove}>
+            <IconButton
+              title={tr("删除图层")}
+              disabled={!selected}
+              onClick={remove}
+            >
               <Trash2 />
             </IconButton>
           </div>
           {selected && (
             <section className="properties">
-              <h3>元素属性</h3>
+              <h3>{tr("元素属性")}</h3>
               {selected.kind === "text" && (
                 <>
                   <label>
-                    文字内容
+                    {tr("文字内容")}
                     <input
                       value={selected.value}
                       maxLength={160}
                       onChange={(e) =>
                         patch(selected.id, {
                           value: e.target.value,
-                          name: e.target.value || "文字",
+                          name: e.target.value || tr("文字"),
                         })
                       }
                     />
                   </label>
                   <label>
-                    字体
+                    {tr("字体")}
                     <select
                       value={selected.font}
                       onChange={(e) =>
@@ -462,11 +477,11 @@ export function Studio({
                         <option value={f} key={f}>
                           {
                             [
-                              "Georgia 衬线",
-                              "Arial 无衬线",
-                              "等宽",
-                              "微软雅黑",
-                              "宋体",
+                              tr("Georgia 衬线"),
+                              tr("Arial 无衬线"),
+                              tr("等宽"),
+                              tr("微软雅黑"),
+                              tr("宋体"),
                             ][i]
                           }
                         </option>
@@ -474,7 +489,7 @@ export function Studio({
                     </select>
                   </label>
                   <label>
-                    字号
+                    {tr("字号")}
                     <input
                       type="number"
                       min={6}
@@ -491,7 +506,7 @@ export function Studio({
                     />
                   </label>
                   <label className="inline-label">
-                    文字颜色
+                    {tr("文字颜色")}
                     <input
                       type="color"
                       value={selected.color}
@@ -505,7 +520,7 @@ export function Studio({
               <div className="coord-row">
                 {(["x", "y"] as const).map((k) => (
                   <label key={k}>
-                    {k.toUpperCase()} 坐标
+                    {k.toUpperCase()} {tr("坐标")}
                     <input
                       type="number"
                       value={Math.round(selected[k])}
@@ -517,7 +532,7 @@ export function Studio({
                 ))}
               </div>
               <label>
-                旋转角度
+                {tr("旋转角度")}
                 <input
                   type="number"
                   value={Math.round(selected.angle)}
@@ -527,7 +542,7 @@ export function Studio({
                 />
               </label>
               <label>
-                缩放 {Math.round(selected.scaleX * 100)}%
+                {tr("缩放")} {Math.round(selected.scaleX * 100)}%
                 <input
                   type="range"
                   min="0.1"

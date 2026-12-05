@@ -71,11 +71,14 @@ export type Design = {
   layers: Layer[];
   updated: number;
 };
-export function newDesign(template: TemplateId = "classic"): Design {
+export function newDesign(
+  template: TemplateId = "classic",
+  title = "未命名设计",
+): Design {
   return {
     version: 1,
     id: crypto.randomUUID(),
-    title: "未命名设计",
+    title,
     template,
     color: colors[0][1],
     layers: [],
@@ -105,5 +108,7 @@ export function makeLayer(
 export function templateOf(id: TemplateId) {
   return templates.find((t) => t.id === id) ?? templates[0];
 }
-export const bagSrc = (id: TemplateId) => import.meta.env.BASE_URL + "assets/" + id + ".webp";
-export const motifSrc = (id: string) => import.meta.env.BASE_URL + "assets/" + id + ".svg";
+export const bagSrc = (id: TemplateId) =>
+  import.meta.env.BASE_URL + "assets/" + id + ".webp";
+export const motifSrc = (id: string) =>
+  import.meta.env.BASE_URL + "assets/" + id + ".svg";

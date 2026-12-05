@@ -1,3 +1,4 @@
+import { useTranslation } from "./i18n";
 import React, { useState } from "react";
 import {
   ArrowRight,
@@ -18,10 +19,11 @@ import {
   type TemplateId,
 } from "./model";
 export function Sample({ id, motif }: { id: TemplateId; motif?: string }) {
+  const { tr } = useTranslation();
   const t = templateOf(id);
   return (
     <div className="sample">
-      <img className="sample-bag" src={bagSrc(id)} alt={t.name} />
+      <img className="sample-bag" src={bagSrc(id)} alt={tr(t.name)} />
       {motif && (
         <div
           className="sample-art"
@@ -50,6 +52,7 @@ export function Home({
   start: (id: TemplateId, motif?: string) => void;
   library: () => void;
 }) {
+  const { locale, tr } = useTranslation();
   const [index, set] = useState(0);
   const t = templates[index],
     look = collection[index];
@@ -61,22 +64,24 @@ export function Home({
             <span className="rule" /> CANVAS DESIGN STUDIO
           </div>
           <h1>
-            把灵感，
+            {tr("把灵感，")}
             <br />
-            <span>背在身上。</span>
+            <span>{tr("背在身上。")}</span>
           </h1>
           <p>
-            从一只素色帆布包开始。挑选包型，搭配印花与文字，设计属于你的日常单品。
+            {tr(
+              "从一只素色帆布包开始。挑选包型，搭配印花与文字，设计属于你的日常单品。",
+            )}
           </p>
           <div className="actions">
             <button className="primary" onClick={() => start("classic")}>
               <PenTool size={17} />
-              开始设计
+              {tr("开始设计")}
               <ArrowRight size={17} />
             </button>
             <button className="secondary" onClick={library}>
               <FolderOpen size={17} />
-              我的作品
+              {tr("我的作品")}
             </button>
           </div>
         </div>
@@ -85,7 +90,7 @@ export function Home({
           style={{ backgroundColor: look.color, color: look.ink }}
         >
           <span className="visual-caption">
-            印花样本 / {look.motif.toUpperCase()}
+            {tr("印花样本 /")} {look.motif.toUpperCase()}
           </span>
           <span className="cross c1">+</span>
           <span className="cross c2">+</span>
@@ -98,18 +103,18 @@ export function Home({
               className="look-title"
               onClick={() => start(t.id, look.motif)}
             >
-              {look.label} <ArrowUpRight size={15} />
+              {tr(look.label)} <ArrowUpRight size={15} />
             </button>
             <div className="slide-controls">
               <button
-                aria-label="上一个样本"
+                aria-label={tr("上一个样本")}
                 onClick={() => set((index + 2) % 3)}
               >
                 <ChevronLeft />
               </button>
               <span>0{index + 1} / 03</span>
               <button
-                aria-label="下一个样本"
+                aria-label={tr("下一个样本")}
                 onClick={() => set((index + 1) % 3)}
               >
                 <ChevronRight />
@@ -122,9 +127,9 @@ export function Home({
         <div className="section-heading">
           <div>
             <div className="kicker">TEMPLATE LIBRARY</div>
-            <h2>从包型开始</h2>
+            <h2>{tr("从包型开始")}</h2>
           </div>
-          <span className="muted">3 款基础模板</span>
+          <span className="muted">{tr("3 款基础模板")}</span>
         </div>
         <div className="template-grid">
           {templates.map((item, i) => (
@@ -141,8 +146,8 @@ export function Home({
               </div>
               <div className="card-label">
                 <div>
-                  <small>{item.en}</small>
-                  <h3>{item.name}</h3>
+                  {locale === "zh-CN" && <small>{item.en}</small>}
+                  <h3>{tr(item.name)}</h3>
                 </div>
                 <span>{item.size}</span>
               </div>
@@ -152,9 +157,13 @@ export function Home({
       </section>
       <div className="features">
         {[
-          [Layers3, "自由编辑", "叠放图案、文字和自己的图片。"],
-          [Sparkles, "AI 设计助手", "从一句描述出发，探索不同的印花方向。"],
-          [ImageIcon, "商品预览", "查看布纹与印花合成效果，导出 PNG。"],
+          [Layers3, tr("自由编辑"), tr("叠放图案、文字和自己的图片。")],
+          [
+            Sparkles,
+            tr("AI 设计助手"),
+            tr("从一句描述出发，探索不同的印花方向。"),
+          ],
+          [ImageIcon, tr("商品预览"), tr("查看布纹与印花合成效果，导出 PNG。")],
         ].map(([Icon, title, desc]) => {
           const I = Icon as typeof Layers3;
           return (

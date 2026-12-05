@@ -1,8 +1,12 @@
 # CanvasLab
 
+**[Try CanvasLab in your browser · 在线试用](https://mbfitb.github.io/CanvasLab/)**
+
+No account or API key needed. Choose **开始设计** to start, add artwork and text, then save your design in this browser or download a PNG. The public demo includes the full manual design workflow. Grok generation and critique are available to configure in the self-hosted version.
+
 I built CanvasLab for people who have an idea for a tote bag and want to see how it would look on fabric. The working MVP lets users choose from three bag shapes, arrange text and artwork in layers, preview the print, save and reopen a design, and export a 1600 × 1600 PNG. The editor works without an API key. I’ve implemented and tested the Grok adapter with simulated responses. With API access, my first live test will start with a brief for a blue Mediterranean window and yellow lemons. I’ll check whether Grok can turn it into distinct design directions, generate artwork that imports as an editable layer, and change the window color while preserving the lemons. Finally, I’ll send Grok the rendered bag and check whether its advice on print size and contrast matches what’s visible.
 
-To try the Chinese-language MVP, install Node.js 22.15 or later, run `npm ci` and `npm run dev`, then open [the local studio](http://127.0.0.1:4173).
+To run the studio locally, install Node.js 22.15 or later, run `npm ci` and `npm run dev`, then open [the local studio](http://127.0.0.1:4173).
 
 CanvasLab 是本地优先的帆布包设计工作室。使用三款内置包型、四种印花素材、文字和自己的图片完成设计。无 AI 密钥即可使用完整编辑、作品管理、商品预览和 PNG 导出流程。
 

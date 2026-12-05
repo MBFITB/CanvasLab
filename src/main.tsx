@@ -104,7 +104,7 @@ function App() {
       <header className="global">
         <div className="wrap nav-inner">
           <a className="brand" href="#home">
-            <img src="/mark.svg" alt="" />
+            <img src={import.meta.env.BASE_URL + "mark.svg"} alt="" />
             CanvasLab<span className="brand-dot">.</span>
           </a>
           <nav aria-label="主导航">

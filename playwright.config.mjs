@@ -1,17 +1,19 @@
 import { defineConfig } from "@playwright/test";
+const demoURL = process.env.CANVASLAB_DEMO_URL;
 export default defineConfig({
+  grep: demoURL ? /^.*No keys: design,/ : undefined,
   testDir: "./tests/browser",
   workers: 1,
   timeout: 45000,
   use: {
-    baseURL: "http://127.0.0.1:4397",
+    baseURL: demoURL || "http://127.0.0.1:4397",
     viewport: { width: 1440, height: 1000 },
     channel:
       process.env.PLAYWRIGHT_CHANNEL ||
       (process.platform === "win32" ? "msedge" : undefined),
     screenshot: "only-on-failure",
   },
-  webServer: {
+  webServer: demoURL ? undefined : {
     command: "node server/index.mjs",
     url: "http://127.0.0.1:4397",
     reuseExistingServer: false,

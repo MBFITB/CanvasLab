@@ -4,6 +4,16 @@ import { renderProduct } from "./render";
 import { templateOf, motifSrc, type Design, type Layer } from "./model";
 import { assetUrl } from "./storage";
 type Kind = "text" | "image";
+const publicDemo = import.meta.env.MODE === "demo";
+function DemoInfo() {
+  return (
+    <section>
+      <h2>公开试用版</h2>
+      <p>在工作台选择包型、添加印花、保存作品和导出 PNG，均无需 API Key。作品保存在当前浏览器中。</p>
+      <p>AI 生成与评审可在自托管版本中启用。 <a className="link" href="https://github.com/MBFITB/CanvasLab/blob/main/DEPLOYMENT.md">查看部署说明</a></p>
+    </section>
+  );
+}
 type Capability = { model: string; configured: boolean };
 type Status = {
   defaults: Record<Kind, string>;
@@ -40,6 +50,7 @@ export function useAI() {
     image: preference("image"),
   });
   const refresh = () => {
+    if (publicDemo) return;
     fetch("/api/status")
       .then(async (r) => {
         if (!r.ok) throw Error();
@@ -63,6 +74,7 @@ export function useAI() {
 type AI = ReturnType<typeof useAI>;
 export function Settings({ ai }: { ai: AI }) {
   const [results, set] = useState<Record<string, string>>({});
+  if (publicDemo) return <main className="wrap page"><h1>AI 服务设置</h1><DemoInfo /></main>;
   async function check(kind: Kind, id: string) {
     const key = kind + id;
     set((v) => ({ ...v, [key]: "正在连接…" }));
@@ -225,6 +237,7 @@ export function Assistant({
       setBusy(false);
     }
   }
+  if (publicDemo) return <div className="assistant"><DemoInfo /></div>;
   return (
     <div className="assistant">
       <h3>

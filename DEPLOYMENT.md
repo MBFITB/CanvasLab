@@ -1,5 +1,11 @@
 # 部署 CanvasLab
 
+## 公开试用站
+
+GitHub Pages 从 `gh-pages` 分支的根目录提供静态网站。运行 `npm ci` 和 `npm run build:demo` 后，将 `dist-demo/` 内的文件作为该分支的新版本发布，保留根目录的 `.nojekyll`。这个构建使用相对素材路径，可部署在项目子目录。
+
+公开版的设计、上传、保存和 PNG 导出均在浏览器内完成。AI 设置页提供自托管说明。可以把 `CANVASLAB_DEMO_URL` 设为带尾部斜杠的公网地址，再运行 `npm run test:e2e`，用独立浏览器会话复验线上设计流程。
+
 ## 单机运行
 
 在项目目录安装依赖、构建并启动。Node.js 版本要求为 22.15 或以上。

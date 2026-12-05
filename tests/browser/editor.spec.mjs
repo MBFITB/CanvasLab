@@ -5,7 +5,16 @@ test("No keys: design, drag, transform, preview, save, reopen, duplicate, export
 }, testInfo) => {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto("/");
+  if (process.env.CANVASLAB_DEMO_URL) {
+    page.on("request", (request) => {
+      if (new URL(request.url()).pathname.startsWith("/api/"))
+        errors.push("Unexpected API request: " + request.url());
+    });
+    page.on("response", (response) => {
+      if (response.status() >= 400) errors.push(response.status() + " " + response.url());
+    });
+  }
+  await page.goto("./");
   await page.screenshot({ path: testInfo.outputPath("home.png") });
   await page.getByRole("button", { name: "开始设计", exact: true }).click();
   const button = (name) => page.getByRole("button", { name, exact: true });

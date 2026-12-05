@@ -1,6 +1,6 @@
 # CanvasLab
 
-CanvasLab is a local-first design studio for custom canvas tote bags. Choose a bag, arrange artwork and text, preview the print on fabric, and export a 1600 × 1600 PNG. The editor works without an AI key. Its server-side Grok integration supports design briefs, image generation and editing, and critique of the rendered bag. Adapter contracts are tested; live Grok inference still needs verification with an authorized account.
+I built CanvasLab for people who have an idea for a tote bag and want to see how it would look on fabric. The working MVP lets users choose from three bag shapes, arrange text and artwork in layers, preview the print, save and reopen a design, and export a 1600 × 1600 PNG. The editor works without an API key. I’ve implemented and tested the Grok adapter with simulated responses. With API access, my first live test will start with a brief for a blue Mediterranean window and yellow lemons. I’ll check whether Grok can turn it into distinct design directions, generate artwork that imports as an editable layer, and change the window color while preserving the lemons. Finally, I’ll send Grok the rendered bag and check whether its advice on print size and contrast matches what’s visible.
 
 To try the Chinese-language MVP, install Node.js 22.15 or later, run `npm ci` and `npm run dev`, then open [the local studio](http://127.0.0.1:4173).
 
